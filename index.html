@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<link rel="icon" type="image/png" href="favicon.png">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fixed Code Generator Tool</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        body {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            padding: 30px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        h2 {
+            text-align: center;
+            color: #4fc1ff;
+            margin-bottom: 25px;
+            font-family: sans-serif;
+        }
+        /* Form Style */
+        .form-container {
+            background: #252526;
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 25px;
+            border: 1px solid #3c3c3c;
+        }
+        .grid-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            font-size: 13px;
+            margin-bottom: 5px;
+            color: #aaaaaa;
+            font-family: sans-serif;
+        }
+        .form-group input {
+            padding: 8px;
+            background: #3c3c3c;
+            border: 1px solid #6b6b6b;
+            color: #fff;
+            border-radius: 4px;
+        }
+        .form-group input:focus {
+            border-color: #007acc;
+            outline: none;
+        }
+        .btn-group {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: sans-serif;
+        }
+        .btn-add {
+            background-color: #0e639c;
+            color: white;
+            flex: 1;
+        }
+        .btn-add:hover { background-color: #1177bb; }
+        .btn-copy {
+            background-color: #4ec9b0;
+            color: #1e1e1e;
+        }
+        .btn-copy:hover { background-color: #35a78f; }
+        .btn-clear {
+            background-color: #ce9178;
+            color: #1e1e1e;
+        }
+        
+        /* Output Area */
+        .output-container {
+            background: #1e1e1e;
+            border: 1px solid #3c3c3c;
+            border-radius: 6px;
+            position: relative;
+        }
+        .output-header {
+            background: #2d2d2d;
+            padding: 8px 15px;
+            font-size: 13px;
+            color: #aaaaaa;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #3c3c3c;
+            font-family: sans-serif;
+        }
+        /* Hidden textarea for foolproof copy mechanism */
+        #hiddenTextarea {
+            position: absolute;
+            left: -9999px;
+            top: 0;
+        }
+        pre {
+            padding: 20px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            color: #9cdcfe;
+            font-size: 14px;
+            line-height: 1.5;
+            max-height: 600px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Student Database Code Generator</h2>
+    
+    <div class="form-container">
+        <form id="codeForm" class="grid-form">
+            <div class="form-group">
+                <label>ID / Key</label>
+                <input type="text" id="sId" placeholder="e.g., AB0000" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="text" id="sPass" placeholder="e.g., 0000" required>
+            </div>
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="sName" placeholder="e.g., Online Safety and Security" required>
+            </div>
+            <div class="form-group">
+                <label>Reg No</label>
+                <input type="text" id="sReg" placeholder="e.g., Reg-00-0000-0000" required>
+            </div>
+            <div class="form-group">
+                <label>Mobile</label>
+                <input type="text" id="sMobile" placeholder="e.g., 01400000000" required>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="sEmail" placeholder="e.g., osscyberteam@gmail.com" required>
+            </div>
+            <div class="form-group">
+                <label>Location / Address</label>
+                <input type="text" id="sLoc" placeholder="e.g., Dhaka,Bangladesh" required>
+            </div>
+            <div class="form-group">
+                <label>Google Drive Image Link</label>
+                <input type="text" id="sImg" placeholder="Paste Google Drive URL here" required>
+            </div>
+            
+            <div class="btn-group">
+                <button type="submit" class="btn-add">Generate & Save Code</button>
+                <button type="button" class="btn-copy" onclick="copyCode()">Copy Whole Code</button>
+                <button type="button" class="btn-clear" onclick="clearDatabase()">Reset All Data</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="output-container">
+        <div class="output-header">
+            <span>Formatted JavaScript Object Content (Auto-Saved)</span>
+        </div>
+        <pre id="outputCode">// ডেটা ইনপুট দিলে আপনার কোড সরাসরি ID দিয়ে এখান থেকে শুরু হবে...</pre>
+        <textarea id="hiddenTextarea"></textarea>
+    </div>
+</div>
+
+<script>
+    // লোকাল স্টোরেজ থেকে ডেটা নিয়ে আসা
+    let generatedDatabase = JSON.parse(localStorage.getItem('exactStudentsCode2')) || {};
+    let imgCounter = parseInt(localStorage.getItem('imgCounter2')) || 0;
+
+    window.onload = function() {
+        if (Object.keys(generatedDatabase).length > 0) {
+            updateCodeView();
+        }
+    };
+
+    // গুগল ড্রাইভ লিংক থেকে আইডি/কী (Key) বের করার ফাংশন
+    function extractDriveId(url) {
+        const regExp = /(?:https?:\/\/)?(?:drive\.google\.com\/(?:file\/d\/|open\?id=)|docs\.google\.com\/file\/d\/)([a-zA-Z0-9_-]{25,100})/;
+        const match = url.match(regExp);
+        if (match && match[1]) {
+            return match[1];
+        }
+        return null;
+    }
+
+    // ফর্ম সাবমিট হ্যান্ডলার
+    document.getElementById('codeForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const id = document.getElementById('sId').value.trim();
+        const password = document.getElementById('sPass').value.trim();
+        const name = document.getElementById('sName').value.trim();
+        const reg = document.getElementById('sReg').value.trim();
+        const mobile = document.getElementById('sMobile').value.trim();
+        const email = document.getElementById('sEmail').value.trim();
+        const address = document.getElementById('sLoc').value.trim();
+        const rawImgUrl = document.getElementById('sImg').value.trim();
+
+        const driveId = extractDriveId(rawImgUrl);
+        let finalImgUrl = "";
+
+        if (driveId) {
+            finalImgUrl = `https://lh3.googleusercontent.com/d/${driveId}`;
+            imgCounter++;
+            localStorage.setItem('imgCounter2', imgCounter);
+        } else {
+            finalImgUrl = rawImgUrl;
+        }
+
+        generatedDatabase[id] = {
+            password: password,
+            name: name,
+            reg: reg,
+            mobile: mobile,
+            email: email,
+            address: address,
+            img: finalImgUrl
+        };
+
+        localStorage.setItem('exactStudentsCode2', JSON.stringify(generatedDatabase));
+        updateCodeView();
+
+        document.getElementById('codeForm').reset();
+        document.getElementById('sId').focus();
+    });
+
+    // কোড ভিউ আপডেট করার ফাংশন (এবার const studentsDatabase = { বাদ দেওয়া হয়েছে)
+    function updateCodeView() {
+        let codeString = "";
+        const keys = Object.keys(generatedDatabase);
+        
+        keys.forEach((id, index) => {
+            codeString += `"${id}": {\n`;
+            codeString += `    password: "${generatedDatabase[id].password}",\n`;
+            codeString += `    name: "${generatedDatabase[id].name}",\n`;
+            codeString += `    reg: "${generatedDatabase[id].reg}",\n`;
+            codeString += `    mobile: "${generatedDatabase[id].mobile}",\n`;
+            codeString += `    email: "${generatedDatabase[id].email}",\n`;
+            codeString += `    address: "${generatedDatabase[id].address}",\n`;
+            codeString += `    img: "${generatedDatabase[id].img}"\n`;
+            codeString += `}${index < keys.length - 1 ? ',\n' : '\n'}`;
+        });
+        
+        document.getElementById('outputCode').textContent = codeString;
+    }
+
+    // ফুলপ্রুফ কপি ফাংশন (যা সব ব্রাউজারে কাজ করবে)
+    function copyCode() {
+        const codeText = document.getElementById('outputCode').textContent;
+        if(Object.keys(generatedDatabase).length === 0) {
+            alert("আগে ডেটা ইনপুট দিয়ে কোড জেনারেট করুন!");
+            return;
+        }
+
+        const hiddenTextarea = document.getElementById('hiddenTextarea');
+        hiddenTextarea.value = codeText;
+        hiddenTextarea.select();
+        hiddenTextarea.setSelectionRange(0, 99999); // মোবাইল ডিভাইসের জন্য সমর্থন
+
+        try {
+            document.execCommand('copy');
+            alert("কোড সফলভাবে কপি হয়েছে! এখন আপনার মূল ফাইলে পেস্ট করতে পারেন।");
+        } catch (err) {
+            alert("কপি বাটন কাজ করছে না, অনুগ্রহ করে কোডটি ম্যানুয়ালি সিলেক্ট করে কপি করুন।");
+        }
+    }
+
+    // ডেটা রিসেট করার ফাংশন
+    function clearDatabase() {
+        if(confirm("আপনি কি নিশ্চিত যে সমস্ত ডেটা মুছে নতুন করে শুরু করতে চান?")) {
+            generatedDatabase = {};
+            imgCounter = 0;
+            localStorage.removeItem('exactStudentsCode2');
+            localStorage.removeItem('imgCounter2');
+            document.getElementById('outputCode').textContent = "// ডেটা ইনপুট দিলে আপনার কোড সরাসরি ID দিয়ে এখান থেকে শুরু হবে...";
+            document.getElementById('codeForm').reset();
+        }
+    }
+</script>
+
+</body>
+</html>
