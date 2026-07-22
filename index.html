@@ -1,305 +1,526 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
-
 <link rel="icon" type="image/png" href="favicon.png">
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fixed Code Generator Tool</title>
+
+    <title>Registration Number Generator</title>
+
     <style>
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'Courier New', Courier, monospace;
+            font-family: Arial, sans-serif;
         }
+
         body {
-            background-color: #1e1e1e;
-            color: #d4d4d4;
-            padding: 30px;
-        }
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-        }
-        h2 {
-            text-align: center;
-            color: #4fc1ff;
-            margin-bottom: 25px;
-            font-family: sans-serif;
-        }
-        /* Form Style */
-        .form-container {
-            background: #252526;
-            padding: 20px;
-            border-radius: 6px;
-            margin-bottom: 25px;
-            border: 1px solid #3c3c3c;
-        }
-        .grid-form {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-        }
-        .form-group {
+            min-height: 100vh;
             display: flex;
-            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            padding: 20px;
         }
-        .form-group label {
-            font-size: 13px;
-            margin-bottom: 5px;
-            color: #aaaaaa;
-            font-family: sans-serif;
+
+        .container {
+            width: 100%;
+            max-width: 550px;
+            background: #ffffff;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
         }
-        .form-group input {
-            padding: 8px;
-            background: #3c3c3c;
-            border: 1px solid #6b6b6b;
-            color: #fff;
-            border-radius: 4px;
+
+        h1 {
+            text-align: center;
+            color: #0f172a;
+            margin-bottom: 10px;
         }
-        .form-group input:focus {
-            border-color: #007acc;
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 7px;
+            font-weight: bold;
+            color: #334155;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 16px;
             outline: none;
         }
-        .btn-group {
-            grid-column: 1 / -1;
-            display: flex;
-            gap: 10px;
-            margin-top: 10px;
+
+        input:focus {
+            border-color: #2563eb;
         }
+
         button {
-            padding: 10px 20px;
+            width: 100%;
+            margin-top: 25px;
+            padding: 14px;
             border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-weight: bold;
-            font-family: sans-serif;
-        }
-        .btn-add {
-            background-color: #0e639c;
+            border-radius: 10px;
+            background: #2563eb;
             color: white;
-            flex: 1;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
         }
-        .btn-add:hover { background-color: #1177bb; }
-        .btn-copy {
-            background-color: #4ec9b0;
-            color: #1e1e1e;
+
+        button:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
         }
-        .btn-copy:hover { background-color: #35a78f; }
-        .btn-clear {
-            background-color: #ce9178;
-            color: #1e1e1e;
-        }
-        
-        /* Output Area */
-        .output-container {
-            background: #1e1e1e;
-            border: 1px solid #3c3c3c;
-            border-radius: 6px;
-            position: relative;
-        }
-        .output-header {
-            background: #2d2d2d;
-            padding: 8px 15px;
-            font-size: 13px;
-            color: #aaaaaa;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid #3c3c3c;
-            font-family: sans-serif;
-        }
-        /* Hidden textarea for foolproof copy mechanism */
-        #hiddenTextarea {
-            position: absolute;
-            left: -9999px;
-            top: 0;
-        }
-        pre {
+
+        .result-box {
+            margin-top: 25px;
             padding: 20px;
-            overflow-x: auto;
-            white-space: pre-wrap;
-            word-wrap: break-word;
-            color: #9cdcfe;
+            background: #f1f5f9;
+            border-radius: 12px;
+            text-align: center;
+            display: none;
+        }
+
+        .result-title {
+            color: #475569;
+            margin-bottom: 10px;
+        }
+
+        #registrationNumber {
+            font-size: 22px;
+            font-weight: bold;
+            color: #16a34a;
+            word-break: break-all;
+            user-select: all;
+        }
+
+        .copy-btn {
+            background: #16a34a;
+            margin-top: 15px;
+        }
+
+        .copy-btn:hover {
+            background: #15803d;
+        }
+
+        .error {
+            color: #dc2626;
+            margin-top: 10px;
             font-size: 14px;
-            line-height: 1.5;
-            max-height: 600px;
+            display: none;
+            font-weight: bold;
+        }
+
+        .format {
+            margin-top: 20px;
+            padding: 12px;
+            background: #eff6ff;
+            border-radius: 8px;
+            text-align: center;
+            color: #1e40af;
+            font-size: 14px;
+            word-break: break-word;
+        }
+
+        .success-message {
+            color: #16a34a;
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 10px;
+            display: none;
         }
     </style>
 </head>
+
 <body>
 
 <div class="container">
-    <h2>Student Database Code Generator</h2>
-    
-    <div class="form-container">
-        <form id="codeForm" class="grid-form">
-            <div class="form-group">
-                <label>ID / Key</label>
-                <input type="text" id="sId" placeholder="e.g., AB0000" required>
-            </div>
-            <div class="form-group">
-                <label>Password</label>
-                <input type="text" id="sPass" placeholder="e.g., 0000" required>
-            </div>
-            <div class="form-group">
-                <label>Full Name</label>
-                <input type="text" id="sName" placeholder="e.g., Online Safety and Security" required>
-            </div>
-            <div class="form-group">
-                <label>Reg No</label>
-                <input type="text" id="sReg" placeholder="e.g., Reg-00-0000-0000" required>
-            </div>
-            <div class="form-group">
-                <label>Mobile</label>
-                <input type="text" id="sMobile" placeholder="e.g., 01400000000" required>
-            </div>
-            <div class="form-group">
-                <label>Email</label>
-                <input type="email" id="sEmail" placeholder="e.g., osscyberteam@gmail.com" required>
-            </div>
-            <div class="form-group">
-                <label>Location / Address</label>
-                <input type="text" id="sLoc" placeholder="e.g., Dhaka,Bangladesh" required>
-            </div>
-            <div class="form-group">
-                <label>Google Drive Image Link</label>
-                <input type="text" id="sImg" placeholder="Paste Google Drive URL here" required>
-            </div>
-            
-            <div class="btn-group">
-                <button type="submit" class="btn-add">Generate & Save Code</button>
-                <button type="button" class="btn-copy" onclick="copyCode()">Copy Whole Code</button>
-                <button type="button" class="btn-clear" onclick="clearDatabase()">Reset All Data</button>
-            </div>
-        </form>
+
+    <h1>Cyber Security Course</h1>
+
+    <p class="subtitle">
+        Registration Number Generator
+    </p>
+
+
+    <!-- YEAR -->
+    <label for="year">Year</label>
+
+    <input
+        type="number"
+        id="year"
+        placeholder="Example: 2026"
+        min="2000"
+        max="9999"
+    >
+
+
+    <!-- BATCH -->
+    <label for="batch">Batch Code</label>
+
+    <input
+        type="text"
+        id="batch"
+        placeholder="Example: ABC"
+        maxlength="4"
+        oninput="this.value = this.value
+        .toUpperCase()
+        .replace(/[^A-Z]/g, '')"
+    >
+
+
+    <!-- STUDENT SERIAL -->
+    <label for="serial">Student Serial</label>
+
+    <input
+        type="number"
+        id="serial"
+        placeholder="Example: 1"
+        min="1"
+        max="99999999"
+    >
+
+
+    <!-- ERROR -->
+    <p class="error" id="errorMessage"></p>
+
+
+    <!-- GENERATE BUTTON -->
+    <button onclick="generateRegistration()">
+        Generate Registration Number
+    </button>
+
+
+    <!-- RESULT -->
+    <div class="result-box" id="resultBox">
+
+        <div class="result-title">
+            Your Registration Number
+        </div>
+
+        <div id="registrationNumber"></div>
+
+        <!-- COPY BUTTON -->
+        <button
+            class="copy-btn"
+            onclick="copyRegistration()"
+        >
+            Copy Registration Number
+        </button>
+
+        <!-- SUCCESS MESSAGE -->
+        <div
+            class="success-message"
+            id="successMessage"
+        >
+            ✓ Registration Number Copied!
+        </div>
+
     </div>
 
-    <div class="output-container">
-        <div class="output-header">
-            <span>Formatted JavaScript Object Content (Auto-Saved)</span>
-        </div>
-        <pre id="outputCode">// ডেটা ইনপুট দিলে আপনার কোড সরাসরি ID দিয়ে এখান থেকে শুরু হবে...</pre>
-        <textarea id="hiddenTextarea"></textarea>
+
+    <!-- FORMAT -->
+    <div class="format">
+        Format:
+        REG-BD-OSS-CS-"Year"-"Batch"-"Student Serial"
     </div>
+
 </div>
 
+
 <script>
-    // লোকাল স্টোরেজ থেকে ডেটা নিয়ে আসা
-    let generatedDatabase = JSON.parse(localStorage.getItem('exactStudentsCode2')) || {};
-    let imgCounter = parseInt(localStorage.getItem('imgCounter2')) || 0;
 
-    window.onload = function() {
-        if (Object.keys(generatedDatabase).length > 0) {
-            updateCodeView();
-        }
-    };
 
-    // গুগল ড্রাইভ লিংক থেকে আইডি/কী (Key) বের করার ফাংশন
-    function extractDriveId(url) {
-        const regExp = /(?:https?:\/\/)?(?:drive\.google\.com\/(?:file\/d\/|open\?id=)|docs\.google\.com\/file\/d\/)([a-zA-Z0-9_-]{25,100})/;
-        const match = url.match(regExp);
-        if (match && match[1]) {
-            return match[1];
-        }
-        return null;
+/* ================================
+   GENERATE REGISTRATION NUMBER
+================================ */
+
+function generateRegistration() {
+
+    const year =
+        document.getElementById("year").value.trim();
+
+    const batch =
+        document.getElementById("batch").value.trim();
+
+    const serial =
+        document.getElementById("serial").value.trim();
+
+
+    const error =
+        document.getElementById("errorMessage");
+
+    const resultBox =
+        document.getElementById("resultBox");
+
+    const result =
+        document.getElementById("registrationNumber");
+
+    const successMessage =
+        document.getElementById("successMessage");
+
+
+    // Hide previous messages
+
+    error.style.display = "none";
+
+    successMessage.style.display = "none";
+
+
+    /* ================================
+       YEAR VALIDATION
+    ================================= */
+
+    if (!/^\d{4}$/.test(year)) {
+
+        error.innerText =
+            "Year must be exactly 4 digits.";
+
+        error.style.display = "block";
+
+        resultBox.style.display = "none";
+
+        return;
     }
 
-    // ফর্ম সাবমিট হ্যান্ডলার
-    document.getElementById('codeForm').addEventListener('submit', function(e) {
-        e.preventDefault();
 
-        const id = document.getElementById('sId').value.trim();
-        const password = document.getElementById('sPass').value.trim();
-        const name = document.getElementById('sName').value.trim();
-        const reg = document.getElementById('sReg').value.trim();
-        const mobile = document.getElementById('sMobile').value.trim();
-        const email = document.getElementById('sEmail').value.trim();
-        const address = document.getElementById('sLoc').value.trim();
-        const rawImgUrl = document.getElementById('sImg').value.trim();
+    /* ================================
+       BATCH VALIDATION
+    ================================= */
 
-        const driveId = extractDriveId(rawImgUrl);
-        let finalImgUrl = "";
+    if (!/^[A-Z]{2,4}$/.test(batch)) {
 
-        if (driveId) {
-            finalImgUrl = `https://lh3.googleusercontent.com/d/${driveId}`;
-            imgCounter++;
-            localStorage.setItem('imgCounter2', imgCounter);
-        } else {
-            finalImgUrl = rawImgUrl;
-        }
+        error.innerText =
+            "Batch Code must contain only 2-4 CAPITAL letters.";
 
-        generatedDatabase[id] = {
-            password: password,
-            name: name,
-            reg: reg,
-            mobile: mobile,
-            email: email,
-            address: address,
-            img: finalImgUrl
-        };
+        error.style.display = "block";
 
-        localStorage.setItem('exactStudentsCode2', JSON.stringify(generatedDatabase));
-        updateCodeView();
+        resultBox.style.display = "none";
 
-        document.getElementById('codeForm').reset();
-        document.getElementById('sId').focus();
-    });
+        return;
+    }
 
-    // কোড ভিউ আপডেট করার ফাংশন (এবার const studentsDatabase = { বাদ দেওয়া হয়েছে)
-    function updateCodeView() {
-        let codeString = "";
-        const keys = Object.keys(generatedDatabase);
-        
-        keys.forEach((id, index) => {
-            codeString += `"${id}": {\n`;
-            codeString += `    password: "${generatedDatabase[id].password}",\n`;
-            codeString += `    name: "${generatedDatabase[id].name}",\n`;
-            codeString += `    reg: "${generatedDatabase[id].reg}",\n`;
-            codeString += `    mobile: "${generatedDatabase[id].mobile}",\n`;
-            codeString += `    email: "${generatedDatabase[id].email}",\n`;
-            codeString += `    address: "${generatedDatabase[id].address}",\n`;
-            codeString += `    img: "${generatedDatabase[id].img}"\n`;
-            codeString += `}${index < keys.length - 1 ? ',\n' : '\n'}`;
+
+    /* ================================
+       SERIAL VALIDATION
+    ================================= */
+
+    if (!/^\d{1,8}$/.test(serial)) {
+
+        error.innerText =
+            "Student Serial must be between 1-8 digits.";
+
+        error.style.display = "block";
+
+        resultBox.style.display = "none";
+
+        return;
+    }
+
+
+    /* ================================
+       FORMAT SERIAL
+       Minimum 6 Digits
+    ================================= */
+
+    const formattedSerial =
+        serial.padStart(6, "0");
+
+
+    /* ================================
+       CREATE REGISTRATION NUMBER
+    ================================= */
+
+    const regNumber =
+        `REG-BD-OSS-CS-${year}-${batch}-${formattedSerial}`;
+
+
+    /* ================================
+       SHOW RESULT
+    ================================= */
+
+    result.innerText = regNumber;
+
+    resultBox.style.display = "block";
+
+}
+
+
+/* ================================
+   COPY REGISTRATION NUMBER
+================================ */
+
+function copyRegistration() {
+
+    const regNumber =
+        document
+        .getElementById("registrationNumber")
+        .innerText
+        .trim();
+
+
+    const successMessage =
+        document.getElementById("successMessage");
+
+
+    /* ================================
+       CHECK REGISTRATION NUMBER
+    ================================= */
+
+    if (!regNumber) {
+
+        alert(
+            "No Registration Number found!"
+        );
+
+        return;
+    }
+
+
+    /* ================================
+       MODERN CLIPBOARD API
+    ================================= */
+
+    if (
+        navigator.clipboard &&
+        window.isSecureContext
+    ) {
+
+        navigator.clipboard
+        .writeText(regNumber)
+
+        .then(function () {
+
+            showCopySuccess();
+
+        })
+
+        .catch(function () {
+
+            fallbackCopy(regNumber);
+
         });
-        
-        document.getElementById('outputCode').textContent = codeString;
+
     }
 
-    // ফুলপ্রুফ কপি ফাংশন (যা সব ব্রাউজারে কাজ করবে)
-    function copyCode() {
-        const codeText = document.getElementById('outputCode').textContent;
-        if(Object.keys(generatedDatabase).length === 0) {
-            alert("আগে ডেটা ইনপুট দিয়ে কোড জেনারেট করুন!");
-            return;
-        }
+    /* ================================
+       FALLBACK COPY
+    ================================= */
 
-        const hiddenTextarea = document.getElementById('hiddenTextarea');
-        hiddenTextarea.value = codeText;
-        hiddenTextarea.select();
-        hiddenTextarea.setSelectionRange(0, 99999); // মোবাইল ডিভাইসের জন্য সমর্থন
+    else {
 
-        try {
-            document.execCommand('copy');
-            alert("কোড সফলভাবে কপি হয়েছে! এখন আপনার মূল ফাইলে পেস্ট করতে পারেন।");
-        } catch (err) {
-            alert("কপি বাটন কাজ করছে না, অনুগ্রহ করে কোডটি ম্যানুয়ালি সিলেক্ট করে কপি করুন।");
-        }
+        fallbackCopy(regNumber);
+
     }
 
-    // ডেটা রিসেট করার ফাংশন
-    function clearDatabase() {
-        if(confirm("আপনি কি নিশ্চিত যে সমস্ত ডেটা মুছে নতুন করে শুরু করতে চান?")) {
-            generatedDatabase = {};
-            imgCounter = 0;
-            localStorage.removeItem('exactStudentsCode2');
-            localStorage.removeItem('imgCounter2');
-            document.getElementById('outputCode').textContent = "// ডেটা ইনপুট দিলে আপনার কোড সরাসরি ID দিয়ে এখান থেকে শুরু হবে...";
-            document.getElementById('codeForm').reset();
+}
+
+
+/* ================================
+   FALLBACK COPY METHOD
+================================ */
+
+function fallbackCopy(text) {
+
+    const textarea =
+        document.createElement("textarea");
+
+
+    textarea.value = text;
+
+
+    /* Make textarea invisible */
+
+    textarea.style.position = "fixed";
+
+    textarea.style.left = "-999999px";
+
+    textarea.style.top = "-999999px";
+
+    textarea.style.opacity = "0";
+
+
+    document.body.appendChild(textarea);
+
+
+    textarea.focus();
+
+    textarea.select();
+
+
+    try {
+
+        const successful =
+            document.execCommand("copy");
+
+
+        if (successful) {
+
+            showCopySuccess();
+
         }
+
+        else {
+
+            alert(
+                "Copy failed. Please select and copy manually."
+            );
+
+        }
+
     }
+
+    catch (error) {
+
+        alert(
+            "Copy failed. Please select and copy manually."
+        );
+
+    }
+
+
+    document.body.removeChild(textarea);
+
+}
+
+
+/* ================================
+   COPY SUCCESS MESSAGE
+================================ */
+
+function showCopySuccess() {
+
+    const successMessage =
+        document.getElementById("successMessage");
+
+
+    successMessage.style.display =
+        "block";
+
+
+    /* Hide message after 3 seconds */
+
+    setTimeout(function () {
+
+        successMessage.style.display =
+            "none";
+
+    }, 3000);
+
+}
+
 </script>
 
 </body>
